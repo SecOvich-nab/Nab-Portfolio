@@ -176,7 +176,7 @@ function DocumentationIndex() {
           fontSize: { xs: '2rem', sm: '2.8rem', md: '3.75rem' },
           lineHeight: 1.1,
           fontWeight: 900,
-          background: 'linear-gradient(45deg, #FF1744 30%, #E040FB 90%)',
+          background: 'linear-gradient(110deg, #F1F6F3 15%, #B7F7D4 70%, #A9B6FF 110%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           overflowWrap: 'anywhere',
@@ -366,7 +366,7 @@ function DocumentationPage({ page }) {
                   <Paper
                     component="section"
                     aria-label={`${section.title} example`}
-                    sx={{ mt: 2, p: { xs: 2, sm: 2.5 }, backgroundColor: '#100B15', border: '1px solid rgba(156, 39, 176, 0.25)' }}
+                    sx={{ mt: 2, p: { xs: 2, sm: 2.5 }, backgroundColor: '#0D1516', border: '1px solid rgba(183, 247, 212, 0.14)', borderRadius: 4 }}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 1 }}>
                       <Typography variant="caption" color="text.secondary">

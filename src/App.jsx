@@ -45,22 +45,22 @@ const theme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#D32F2F', 
+      main: '#B7F7D4',
     },
     secondary: {
-      main: '#9C27B0', 
+      main: '#A9B6FF',
     },
     background: {
-      default: '#120B18', 
-      paper: '#1E122A', 
+      default: '#0B1112',
+      paper: '#111A1B',
     },
     text: {
-      primary: '#F3EAFB', 
-      secondary: '#B39DDB', 
+      primary: '#F1F6F3',
+      secondary: '#9BAEAA',
     },
   },
   typography: {
-    fontFamily: '"Plus Jakarta Sans", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif',
     h1: { fontWeight: 800 },
     h2: { fontWeight: 700 },
     h3: { fontWeight: 700 },
@@ -68,25 +68,35 @@ const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundImage: 'radial-gradient(ellipse at 80% 0%, rgba(86, 139, 120, 0.12), transparent 34rem)',
+          backgroundAttachment: 'fixed',
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 999,
+          paddingInline: 16,
         },
       },
     },
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
-          backgroundColor: '#1E122A',
+          borderRadius: 24,
+          backgroundColor: 'rgba(17, 26, 27, 0.82)',
           backgroundImage: 'none',
-          boxShadow: '0 4px 25px 0 rgba(0,0,0,0.4)',
-          border: '1px solid rgba(156, 39, 176, 0.15)',
-          transition: 'transform 0.2s ease, border-color 0.2s ease',
+          boxShadow: '0 18px 55px rgba(0, 0, 0, 0.16)',
+          border: '1px solid rgba(190, 225, 210, 0.1)',
+          transition: 'transform 0.24s ease, border-color 0.24s ease, background-color 0.24s ease',
           '&:hover': {
-            transform: 'translateY(-4px)',
-            borderColor: 'rgba(211, 47, 47, 0.5)', 
+            transform: 'translateY(-5px)',
+            backgroundColor: 'rgba(20, 32, 32, 0.96)',
+            borderColor: 'rgba(183, 247, 212, 0.32)',
           },
           '@media (prefers-reduced-motion: reduce)': {
             transition: 'none',
@@ -220,14 +230,17 @@ function AppContent() {
         flexDirection: { xs: 'column', md: 'row' },
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: 'background.default',
+        backgroundColor: 'transparent',
       }}>
-        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1, p: 1.5, borderBottom: '1px solid rgba(156, 39, 176, 0.2)' }}>
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1, p: 1.5, borderBottom: '1px solid rgba(190, 225, 210, 0.1)', backgroundColor: 'rgba(11, 17, 18, 0.82)', backdropFilter: 'blur(16px)' }}>
           <IconButton aria-label="Open navigation menu" onClick={() => setMobileMenuOpen(true)} color="inherit">
             <MenuIcon />
           </IconButton>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>
             {internalNavItems.find((item) => item.id === currentPage)?.label}
+          </Typography>
+          <Typography variant="caption" sx={{ ml: 'auto', color: 'text.secondary', letterSpacing: '0.12em' }}>
+            DENIS NABATWA
           </Typography>
         </Box>
 
@@ -238,7 +251,7 @@ function AppContent() {
           ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': { width: 290, backgroundColor: 'background.paper' },
+            '& .MuiDrawer-paper': { width: 290, backgroundColor: 'background.paper', borderRight: '1px solid rgba(190, 225, 210, 0.1)' },
           }}
         >
           <Box sx={{ p: 3 }}>
@@ -259,12 +272,11 @@ function AppContent() {
                     selected={currentPage === item.id}
                     onClick={() => setMobileMenuOpen(false)}
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 3,
                       '&.Mui-selected': {
-                        backgroundColor: 'rgba(211, 47, 47, 0.15)',
-                        borderLeft: '4px solid #D32F2F',
-                        '&:hover': { backgroundColor: 'rgba(211, 47, 47, 0.25)' },
-                        '.MuiListItemIcon-root': { color: '#D32F2F' },
+                        backgroundColor: 'rgba(183, 247, 212, 0.12)',
+                        '&:hover': { backgroundColor: 'rgba(183, 247, 212, 0.17)' },
+                        '.MuiListItemIcon-root': { color: 'primary.main' },
                       },
                     }}
                   >
@@ -274,7 +286,7 @@ function AppContent() {
                 </ListItem>
               ))}
             </List>
-            <Divider sx={{ my: 2, borderColor: 'rgba(255, 255, 255, 0.08)' }} />
+            <Divider sx={{ my: 2, borderColor: 'rgba(190, 225, 210, 0.1)' }} />
             <Typography variant="overline" sx={{ px: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: 1.5 }}>
               Connect
             </Typography>
@@ -295,40 +307,39 @@ function AppContent() {
           component="aside"
           sx={{
             display: { xs: 'none', md: 'flex' },
-            width: 290,
+            width: 264,
             flexShrink: 0,
-            backgroundColor: 'background.paper',
-            borderRight: '1px solid rgba(156, 39, 176, 0.15)',
+            backgroundColor: 'rgba(14, 22, 23, 0.88)',
+            borderRight: '1px solid rgba(190, 225, 210, 0.1)',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            p: 4,
+            p: 3,
             position: 'sticky',
             height: '100vh',
             top: 0,
             boxSizing: 'border-box',
             overflowY: 'auto',
+            backdropFilter: 'blur(18px)',
           }}
         >
           <Box>
-            {/* Bio */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4, textAlign: 'center' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3.5, textAlign: 'center' }}>
               <Avatar 
                 src={personalInfo.avatar} 
                 alt={personalInfo.name}
-                sx={{ width: 90, height: 90, mb: 2, border: '3px solid #D32F2F', boxShadow: '0px 0px 20px rgba(211, 47, 47, 0.4)' }}
+                sx={{ width: 76, height: 76, mb: 1.75, border: '2px solid rgba(183, 247, 212, 0.55)', boxShadow: '0 0 30px rgba(183, 247, 212, 0.12)' }}
               />
-              <Typography variant="h5" color="text.primary" gutterBottom sx={{ fontWeight: 700 }}>
+              <Typography variant="h6" color="text.primary" gutterBottom sx={{ fontWeight: 700, letterSpacing: '-0.03em' }}>
                 {personalInfo.name}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 180, lineHeight: 1.6 }}>
                 {personalInfo.tagline}
               </Typography>
             </Box>
 
-            <Divider sx={{ mb: 3, borderColor: 'rgba(255, 255, 255, 0.08)' }} />
+            <Divider sx={{ mb: 3, borderColor: 'rgba(190, 225, 210, 0.1)' }} />
 
-            {/* Nav */}
-            <Typography variant="overline" sx={{ px: 2, color: 'primary.main', fontWeight: 800, letterSpacing: 1.5 }}>
+            <Typography variant="overline" sx={{ px: 1.5, color: 'text.secondary', fontWeight: 700, letterSpacing: 1.8 }}>
               Explore Pages
             </Typography>
             <List sx={{ mb: 3 }}>
@@ -339,13 +350,13 @@ function AppContent() {
                     to={item.path}
                     selected={currentPage === item.id}
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 3,
                       '&.Mui-selected': {
-                        backgroundColor: 'rgba(211, 47, 47, 0.15)',
-                        borderLeft: '4px solid #D32F2F',
-                        '&:hover': { backgroundColor: 'rgba(211, 47, 47, 0.25)' },
-                        '.MuiListItemIcon-root': { color: '#D32F2F' }
+                        backgroundColor: 'rgba(183, 247, 212, 0.12)',
+                        '&:hover': { backgroundColor: 'rgba(183, 247, 212, 0.17)' },
+                        '.MuiListItemIcon-root': { color: 'primary.main' },
                       },
+                      '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.04)' },
                     }}
                   >
                     <ListItemIcon sx={{ color: 'text.secondary', minWidth: 40 }}>
@@ -357,11 +368,10 @@ function AppContent() {
               ))}
             </List>
 
-            <Divider sx={{ mb: 3, borderColor: 'rgba(255, 255, 255, 0.08)' }} />
+            <Divider sx={{ mb: 3, borderColor: 'rgba(190, 225, 210, 0.1)' }} />
 
-            {/* Links */}
-            <Typography variant="overline" sx={{ px: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: 1.5 }}>
-              Connect Linkout
+            <Typography variant="overline" sx={{ px: 1.5, color: 'text.secondary', fontWeight: 700, letterSpacing: 1.8 }}>
+              Connect
             </Typography>
             <List>
               {externalLinks.map((link) => (
@@ -372,10 +382,10 @@ function AppContent() {
                     target="_blank" 
                     rel="noopener noreferrer"
                     sx={{ 
-                      borderRadius: 2,
+                      borderRadius: 3,
                       '&:hover': { 
-                        backgroundColor: 'rgba(156, 39, 176, 0.1)',
-                        '.MuiListItemIcon-root': { color: 'secondary.main' }
+                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                        '.MuiListItemIcon-root': { color: 'primary.main' },
                       } 
                     }}
                   >
@@ -390,7 +400,7 @@ function AppContent() {
           </Box>
 
           <Box sx={{ mt: 3 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', opacity: 0.6 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', opacity: 0.55, letterSpacing: '0.04em' }}>
               © 2026 {personalInfo.name}
             </Typography>
           </Box>
@@ -404,17 +414,20 @@ function AppContent() {
           sx={{ 
             flexGrow: 1,
             minWidth: 0,
-            p: { xs: 3, sm: 6, md: 8 }, 
+            p: { xs: 2.5, sm: 4, md: 6, lg: 8 },
             display: 'flex', 
             flexDirection: 'column', 
+            alignItems: 'center',
             justifyContent: 'flex-start',
             minHeight: '100vh',
             boxSizing: 'border-box',
           }}
         >
-          {currentPage === 'projects' && <ProjectsView />}
-          {currentPage === 'about' && <AboutView />}
-          {currentPage === 'community' && <CommunityView />}
+          <Box sx={{ width: '100%', maxWidth: 1240, pt: { xs: 2, md: 4 } }}>
+            {currentPage === 'projects' && <ProjectsView />}
+            {currentPage === 'about' && <AboutView />}
+            {currentPage === 'community' && <CommunityView />}
+          </Box>
         </Box>
 
       </Box>
@@ -429,35 +442,52 @@ function AppContent() {
 function ProjectsView() {
   return (
     <Box>
-      <Typography variant="overline" color="primary" sx={{ letterSpacing: '2px', fontWeight: 'bold' }}>
-        PORTFOLIO OVERVIEW
+      <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.2em', fontWeight: 700 }}>
+        SECURITY · INFRASTRUCTURE · AUTOMATION
       </Typography>
-      <Typography variant="h2" component="h1" gutterBottom sx={{ mt: 1, mb: 2, fontWeight: 900, background: 'linear-gradient(45deg, #FF1744 30%, #E040FB 90%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-        Projects
+      <Typography
+        variant="h2"
+        component="h1"
+        sx={{
+          mt: 1.5,
+          mb: 2,
+          fontSize: { xs: '2.75rem', sm: '3.5rem', md: '4.5rem' },
+          lineHeight: 1,
+          letterSpacing: '-0.065em',
+          fontWeight: 800,
+          background: 'linear-gradient(110deg, #F1F6F3 15%, #B7F7D4 70%, #A9B6FF 110%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+        }}
+      >
+        Selected projects
       </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 720 }}>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: { xs: 4, md: 6 }, maxWidth: 650, fontSize: { xs: '1rem', sm: '1.1rem' }, lineHeight: 1.8 }}>
         Explore practical infrastructure and security projects, with step-by-step documentation for each guide.
       </Typography>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 3 }}>
-        {projects.map((proj) => (
-          <Card key={proj.title} sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
-              <CardContent>
-                <Typography variant="h5" component="h2" sx={{ mb: 1.5, fontWeight: 700 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, md: 2.5 } }}>
+        {projects.map((proj, index) => (
+          <Card key={proj.title} sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0, minHeight: 290 }}>
+              <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: 3 } }}>
+                <Typography variant="overline" sx={{ display: 'block', mb: 2.5, color: 'primary.main', letterSpacing: '0.16em', fontWeight: 700 }}>
+                  PROJECT 0{index + 1}
+                </Typography>
+                <Typography variant="h5" component="h2" sx={{ mb: 1.5, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.25 }}>
                   {proj.title}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ minHeight: '4.5em', lineHeight: 1.6 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ minHeight: '4.5em', lineHeight: 1.75 }}>
                   {proj.description}
                 </Typography>
-                <Box sx={{ display: 'flex', gap: 0.8, flexWrap: 'wrap', mt: 2 }}>
+                <Box sx={{ display: 'flex', gap: 0.8, flexWrap: 'wrap', mt: 2.5 }}>
                   {proj.tags.map((tag) => (
-                    <Box key={tag} sx={{ px: 1.5, py: 0.5, bgcolor: 'rgba(211, 47, 47, 0.1)', border: '1px solid rgba(211, 47, 47, 0.2)', borderRadius: '4px', color: 'primary.main', fontSize: '0.75rem', fontWeight: 700 }}>
+                    <Box key={tag} sx={{ px: 1.25, py: 0.55, bgcolor: 'rgba(183, 247, 212, 0.06)', border: '1px solid rgba(183, 247, 212, 0.14)', borderRadius: 999, color: 'text.secondary', fontSize: '0.72rem', fontWeight: 600 }}>
                       {tag}
                     </Box>
                   ))}
                 </Box>
               </CardContent>
-              <CardActions sx={{ p: 2, pt: 0 }}>
+              <CardActions sx={{ px: { xs: 2.5, sm: 3 }, pb: 2.5, pt: 0, gap: 0.5 }}>
                 <Button size="small" startIcon={<CodeIcon />} href={proj.github} target="_blank" rel="noopener noreferrer" color="primary" aria-label={`Open ${proj.title} codebase in a new tab`}>
                   Codebase
                 </Button>
@@ -514,7 +544,10 @@ function AboutView() {
 
   return (
     <Box>
-      <Typography variant="h3" gutterBottom sx={{ fontWeight: 800, color: 'text.primary' }}>
+      <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.2em', fontWeight: 700 }}>
+        BEHIND THE WORK
+      </Typography>
+      <Typography variant="h3" gutterBottom sx={{ mt: 1, fontSize: { xs: '2.5rem', sm: '3.5rem' }, letterSpacing: '-0.055em', fontWeight: 800, color: 'text.primary' }}>
         About Me
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem', lineHeight: 1.8, mb: 3 }}>
@@ -524,7 +557,7 @@ function AboutView() {
         My goal is to build a repository of clear, practical guides to security and privileged access management practices and technologies.
       </Typography>
 
-      <Typography variant="h5" gutterBottom sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
+      <Typography variant="h5" gutterBottom sx={{ fontWeight: 700, mb: 2, color: 'text.primary', letterSpacing: '-0.03em' }}>
         Skillset
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -537,13 +570,12 @@ function AboutView() {
             sx={{
               px: 2,
               py: 1,
-              bgcolor: selectedSkill === skill.name ? 'rgba(156, 39, 176, 0.25)' : 'rgba(156, 39, 176, 0.1)',
-              border: '1px solid rgba(156, 39, 176, 0.3)',
-              borderRadius: '20px',
-              color: 'text.primary',
+              bgcolor: selectedSkill === skill.name ? 'rgba(183, 247, 212, 0.14)' : 'rgba(255, 255, 255, 0.035)',
+              border: '1px solid rgba(183, 247, 212, 0.16)',
+              color: selectedSkill === skill.name ? 'primary.main' : 'text.secondary',
               fontWeight: 600,
               fontSize: '0.85rem',
-              '&:hover': { bgcolor: 'rgba(156, 39, 176, 0.2)' },
+              '&:hover': { bgcolor: 'rgba(183, 247, 212, 0.1)' },
             }}
           >
             {skill.name}
@@ -603,14 +635,17 @@ function AboutView() {
 function CommunityView() {
   return (
     <Box>
-      <Typography variant="h3" gutterBottom sx={{ fontWeight: 800, color: 'text.primary', mb: 2 }}>
+      <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.2em', fontWeight: 700 }}>
+        BUILDING IN PUBLIC
+      </Typography>
+      <Typography variant="h3" gutterBottom sx={{ mt: 1, fontSize: { xs: '2.5rem', sm: '3.5rem' }, letterSpacing: '-0.055em', fontWeight: 800, color: 'text.primary', mb: 2 }}>
         Community
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem', lineHeight: 1.8, mb: 2 }}>
         Welcome to my digital neighborhood! I actively contribute to open-source systems, host monthly development chats, and publish writeups breaking down UI styling tricks.
       </Typography>
       
-      <Box sx={{ mt: 4, p: 3, bgcolor: 'rgba(211, 47, 47, 0.05)', borderRadius: '12px', border: '1px solid rgba(211, 47, 47, 0.15)' }}>
+      <Box sx={{ mt: 4, p: { xs: 2.5, sm: 3 }, bgcolor: 'rgba(183, 247, 212, 0.045)', borderRadius: 5, border: '1px solid rgba(183, 247, 212, 0.13)' }}>
         <Typography variant="h6" color="primary.main" gutterBottom sx={{ fontWeight: 700 }}>
           Latest Event
         </Typography>
