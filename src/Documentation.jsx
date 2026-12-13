@@ -7,6 +7,7 @@ import {
   Card,
   CardActions,
   CardContent,
+  IconButton,
   InputAdornment,
   LinearProgress,
   Link as MuiLink,
@@ -17,10 +18,63 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
 import SearchIcon from '@mui/icons-material/Search';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
+
+const ATTACHMENT_DATABASE = 'portfolio-documentation';
+const ATTACHMENT_STORE = 'attachments';
+
+function openAttachmentDatabase() {
+  if (!window.indexedDB) {
+    return Promise.reject(new Error('This browser does not support local file storage.'));
+  }
+
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open(ATTACHMENT_DATABASE, 1);
+    request.onupgradeneeded = () => {
+      const store = request.result.createObjectStore(ATTACHMENT_STORE, { keyPath: 'id' });
+      store.createIndex('pageSlug', 'pageSlug');
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open browser file storage.'));
+    request.onblocked = () => reject(new Error('Close other open tabs of this site, then try again.'));
+  });
+}
+
+function runAttachmentTransaction(mode, operation) {
+  return openAttachmentDatabase().then((database) => new Promise((resolve, reject) => {
+    const transaction = database.transaction(ATTACHMENT_STORE, mode);
+    const request = operation(transaction.objectStore(ATTACHMENT_STORE));
+    transaction.oncomplete = () => {
+      database.close();
+      resolve(request.result);
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error || new Error('The browser could not save the file.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error || new Error('The browser could not save the file.'));
+    };
+  }));
+}
+
+function getPageAttachments(pageSlug) {
+  return runAttachmentTransaction('readonly', (store) => store.index('pageSlug').getAll(pageSlug));
+}
+
+function saveAttachment(attachment) {
+  return runAttachmentTransaction('readwrite', (store) => store.add(attachment));
+}
+
+function deleteAttachment(id) {
+  return runAttachmentTransaction('readwrite', (store) => store.delete(id));
+}
 
 const documentationPages = [
   {
@@ -148,7 +202,7 @@ export default function DocumentationRoutes() {
   const slug = pathname.slice('/docs/'.length);
   const page = documentationPages.find((documentationPage) => documentationPage.slug === slug);
 
-  return page ? <DocumentationPage page={page} /> : <DocumentationNotFound />;
+  return page ? <DocumentationPage key={page.slug} page={page} /> : <DocumentationNotFound />;
 }
 
 function DocumentationIndex() {
@@ -250,6 +304,41 @@ function DocumentationIndex() {
 function DocumentationPage({ page }) {
   const [readingProgress, setReadingProgress] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState(null);
+  const [attachments, setAttachments] = useState([]);
+  const [uploadingSection, setUploadingSection] = useState(null);
+  const attachmentUrls = React.useRef([]);
+
+  useEffect(() => {
+    let active = true;
+
+    getPageAttachments(page.slug)
+      .then((records) => {
+        const loadedAttachments = records.map((record) => ({
+          ...record,
+          url: URL.createObjectURL(record.file),
+        }));
+        loadedAttachments.forEach((attachment) => attachmentUrls.current.push(attachment.url));
+        if (active) {
+          setAttachments(loadedAttachments);
+        } else {
+          loadedAttachments.forEach((attachment) => URL.revokeObjectURL(attachment.url));
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setCopyFeedback({
+            severity: 'error',
+            message: `Could not load browser-saved files: ${error.message}`,
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+      attachmentUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      attachmentUrls.current = [];
+    };
+  }, [page.slug]);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -278,6 +367,58 @@ function DocumentationPage({ page }) {
       setCopyFeedback({ severity: 'success', message: 'Example copied to clipboard.' });
     } catch {
       setCopyFeedback({ severity: 'error', message: 'Could not copy the example. Select the code and copy it manually.' });
+    }
+  };
+
+  const uploadFiles = async (sectionId, files) => {
+    const selectedFiles = Array.from(files);
+    if (selectedFiles.length === 0) return;
+
+    setUploadingSection(sectionId);
+    let savedCount = 0;
+    try {
+      for (const file of selectedFiles) {
+        const attachment = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          pageSlug: page.slug,
+          sectionId,
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          file,
+        };
+        await saveAttachment(attachment);
+        const savedAttachment = { ...attachment, url: URL.createObjectURL(file) };
+        attachmentUrls.current.push(savedAttachment.url);
+        setAttachments((current) => [...current, savedAttachment]);
+        savedCount += 1;
+      }
+      setCopyFeedback({
+        severity: 'success',
+        message: `${savedCount} ${savedCount === 1 ? 'file' : 'files'} saved in this browser.`,
+      });
+    } catch (error) {
+      setCopyFeedback({
+        severity: 'error',
+        message: `Could not save ${savedCount < selectedFiles.length ? 'all selected files' : 'the file'} in this browser: ${error.message}`,
+      });
+    } finally {
+      setUploadingSection(null);
+    }
+  };
+
+  const removeAttachment = async (attachment) => {
+    try {
+      await deleteAttachment(attachment.id);
+      URL.revokeObjectURL(attachment.url);
+      attachmentUrls.current = attachmentUrls.current.filter((url) => url !== attachment.url);
+      setAttachments((current) => current.filter((item) => item.id !== attachment.id));
+      setCopyFeedback({ severity: 'success', message: `${attachment.name} removed.` });
+    } catch (error) {
+      setCopyFeedback({
+        severity: 'error',
+        message: `Could not remove ${attachment.name}: ${error.message}`,
+      });
     }
   };
 
@@ -319,6 +460,9 @@ function DocumentationPage({ page }) {
         <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 800, mt: 2, lineHeight: 1.8 }}>
           {page.summary} Replace these sample notes with your validated environment-specific instructions before publishing.
         </Typography>
+        <Alert severity="info" sx={{ maxWidth: 800, mt: 2 }}>
+          Attachments are stored only in this browser. They are not uploaded to the website or shared with other visitors.
+        </Alert>
         <Button component={RouterLink} to="/docs" color="secondary" sx={{ mt: 2 }}>
           All documentation
         </Button>
@@ -362,6 +506,57 @@ function DocumentationPage({ page }) {
                 <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
                   {section.body}
                 </Typography>
+                <Box sx={{ mt: 2 }}>
+                  <Button
+                    component="label"
+                    size="small"
+                    variant="outlined"
+                    startIcon={<AttachFileIcon />}
+                    disabled={Boolean(uploadingSection)}
+                  >
+                    {uploadingSection === section.id ? 'Saving files…' : 'Add files'}
+                    <input
+                      hidden
+                      type="file"
+                      multiple
+                      onChange={(event) => {
+                        void uploadFiles(section.id, event.target.files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </Button>
+                  {attachments.filter((attachment) => attachment.sectionId === section.id).length > 0 && (
+                    <List dense disablePadding aria-label={`${section.title} attachments`} sx={{ mt: 1 }}>
+                      {attachments
+                        .filter((attachment) => attachment.sectionId === section.id)
+                        .map((attachment) => (
+                          <ListItem
+                            key={attachment.id}
+                            disableGutters
+                            secondaryAction={
+                              <IconButton
+                                edge="end"
+                                aria-label={`Remove ${attachment.name}`}
+                                onClick={() => void removeAttachment(attachment)}
+                              >
+                                <DeleteOutlineIcon />
+                              </IconButton>
+                            }
+                          >
+                            <MuiLink
+                              component="a"
+                              href={attachment.url}
+                              download={attachment.name}
+                              underline="hover"
+                              sx={{ overflowWrap: 'anywhere', mr: 6 }}
+                            >
+                              {attachment.name}
+                            </MuiLink>
+                          </ListItem>
+                        ))}
+                    </List>
+                  )}
+                </Box>
                 {section.code && (
                   <Paper
                     component="section"
